@@ -60,7 +60,7 @@ with sync_playwright() as p:
     pg.click('#say'); R.check(pg.evaluate('__spoken.at(-1)') == {'text':'三十到七十','rate':0.65,'lang':'zh-TW'}, '念範圍')
     n = pg.evaluate('__spoken.length'); go(pg, 47)
     R.check(pg.evaluate('__spoken.length') == n, '爆炸時不念範圍')
-    R.check(txt(pg, '#answer') == '47' and 'Ana' in txt(pg, '#loser') and pg.locator('#punish').count() == 0, '爆炸、中招的人、沒有懲罰題')
+    R.check(txt(pg, '#answer') == '47' and txt(pg, '#loser').startswith('Ana 爆炸！') and '中招' not in txt(pg, '#app') and pg.locator('#punish').count() == 0, '爆炸、中招的人、沒有懲罰題')
     pg.click('#undo'); R.check(txt(pg, '#lo') == '30' and txt(pg, '#hi') == '70', '爆炸後可以「打錯了」退回')
     go(pg, 47); pg.click('#again'); R.check(pg.locator('#secret').count() == 1, '老師模式再玩一次：回設定頁重打密碼')
     pg.click('[data-punish="1"]'); pg.fill('#questions', '題目甲\n\n題目乙'); teacher(pg, 5, 1, 10); go(pg, 5)
@@ -81,7 +81,7 @@ with sync_playwright() as p:
         b.close()
 
     print('語言設定')
-    b, pg, errs = open_page(p, width=1280, height=720)
+    b, pg, errs = open_page(p, width=1280, height=720, extra_init='window.__osc=0;const co=AudioContext.prototype.createOscillator;AudioContext.prototype.createOscillator=function(){window.__osc++;return co.call(this)};')
     teacher(pg, 5000, 0, 99999); go(pg, 2000); go(pg, 10010)
     R.check(txt(pg, '#cn') == '兩千 到 一萬零一十', '兩千、一萬零一十')
     def pick(k, v): pg.click('#btnSet'); pg.click('[data-set=%s][data-val=%s]' % (k, v)); pg.click('#done')
@@ -95,8 +95,13 @@ with sync_playwright() as p:
     for v, rate in (('slow',0.45),('fast',0.85),('normal',0.65)):
         pick('rate', v); pg.click('#say'); R.check(pg.evaluate('__spoken.at(-1).rate') == rate, '語速 ' + v)
     pick('script','trad'); R.check('兩千' in txt(pg, '#cn'), '切回繁體')
-    pg.click('#hgMute'); R.check(pg.evaluate("localStorage.getItem('hg.mute.numero_secreto')") == '1', '靜音')
-    go(pg, 3000); R.check(pg.locator('#hgMute').count() == 1, '靜音鈕換畫面後還在')
+    R.check(pg.locator('#hgMute').count() == 0, '沒有喇叭鈕')
+    beats = lambda: (pg.evaluate('__osc=0'), pg.wait_for_timeout(1500), pg.evaluate('__osc'))[2]
+    R.check(beats() >= 3, '猜數字時有背景音')
+    pg.click('#btnSet'); pg.click('[data-bgm="0"]'); pg.click('#done'); R.check(beats() == 0, '背景音可以關')
+    R.check(pg.evaluate("JSON.parse(localStorage.getItem('numeroSecreto.setup')).bgm") is False, '背景音設定有記住')
+    pg.click('#btnSet'); pg.click('[data-bgm="1"]'); pg.click('#done'); R.check(beats() >= 3, '背景音再打開')
+    go(pg, 5000); pg.wait_for_timeout(2500); R.check(beats() == 0, '爆炸後背景音停止')
     R.check(not errs, '沒有錯誤 %s' % errs)
     b.close()
 

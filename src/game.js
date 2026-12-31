@@ -13,7 +13,8 @@
     say:['▶ 念範圍','Escuchar','Listen'], danger:['危險度','Peligro','Danger'],
     turn:['換你了','Te toca','Your turn'], guessPh:['輸入數字，按 Enter','Escribe el número','Type the number'],
     fire:['發射','Enviar','Send'], undo:['↶ 上一步','Deshacer','Undo'], home:['回到設定','Volver','Back'],
-    boom:['爆炸了！','¡BOOM!','BOOM!'], was:['密碼是','El número era','The number was'], hit:['中招了！','¡Te ha tocado!','You got it!'],
+    bgm:['背景音','Música de fondo','Background music'],
+    boom:['爆炸！','¡BOOM!','BOOM!'], was:['密碼是','El número era','The number was'],
     next:['換一題','Otra pregunta','Another one'], again:['再玩一次','Jugar de nuevo','Play again'],
     mistake:['↶ 打錯了','Me equivoqué','Typo, undo'],
     errRange:['範圍要是 0～99999 的整數，而且大的要比小的至少多 2','El rango no es válido','Invalid range'],
@@ -37,7 +38,7 @@
   const DEFAULT_Q = ['用「因為…所以…」造一個句子','用中文說你今天做了什麼','用中文說三種水果','問老師一個問題','用「比」造一個句子','用中文從十倒數到一'];
   const PRESETS = [[1,10],[1,100],[1,1000],[1,10000]];
   const KEY = 'numeroSecreto.setup';
-  const cfg = { mode:'random', min:1, max:100, count:3, names:[], punish:false, questions:DEFAULT_Q.join('\n') };
+  const cfg = { mode:'random', min:1, max:100, count:3, names:[], punish:false, bgm:true, questions:DEFAULT_Q.join('\n') };
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || '{}');
     if (s.mode === 'teacher') cfg.mode = 'teacher';
@@ -45,6 +46,7 @@
     if (s.count >= 2 && s.count <= 10) cfg.count = Math.floor(s.count);
     if (Array.isArray(s.names)) cfg.names = s.names.slice(0, 10).map(x => String(x || '').slice(0, 20));
     cfg.punish = s.punish === true;
+    cfg.bgm = s.bgm !== false;
     if (typeof s.questions === 'string') cfg.questions = s.questions.slice(0, 4000);
   } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
@@ -69,12 +71,31 @@
       const s = a.createBufferSource(), g = a.createGain(); g.gain.value = .5; s.buffer = n; s.connect(g); g.connect(a.destination); s.start(); } catch (e) {}
     [220,165,110,70].forEach((f, i) => tone(f, i * .09, .2, .12));
   }
+  /* 背景音：只在猜數字畫面播；心跳＋滴答，危險度越高越快；念數字時變小聲 */
+  let beatAt = 0, beatNo = 0, duckUntil = 0;
+  function note(type, f0, f1, at, dur, vol){
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = type;
+    o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + dur);
+    g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.001, at + dur);
+    o.connect(g); g.connect(ac.destination); o.start(at); o.stop(at + dur);
+  }
+  setInterval(() => {
+    if (!cfg.bgm || screen !== 'play' || !ac || ac.state !== 'running' || document.hidden) { beatAt = 0; return; }
+    const now = ac.currentTime; if (beatAt > now + .15) return;
+    const at = Math.max(beatAt, now + .02), gap = .55 - dangerLevel() * .03, v = Date.now() < duckUntil ? .2 : 1;
+    try {
+      if (beatNo % 2 === 0) { note('triangle', 130, 50, at, .16, .22 * v); note('triangle', 110, 45, at + gap * .35, .14, .16 * v); }
+      note('square', beatNo % 4 === 3 ? 1500 : 2000, 1200, at + gap * .7, .03, .025 * v);
+    } catch (e) {}
+    beatNo++; beatAt = at + gap;
+  }, 60);
   function speak(text){
     if (!window.speechSynthesis) return;
     const u = new SpeechSynthesisUtterance(text), vs = speechSynthesis.getVoices() || [];
     const ok = v => !/^(yue|zh[-_]hk)/i.test(v.lang);
     const v = vs.find(v => /^(zh|cmn)[-_]tw/i.test(v.lang)) || vs.find(v => /^(zh|cmn)/i.test(v.lang) && ok(v));
     u.lang = 'zh-TW'; if (v) u.voice = v; u.rate = RATE_VALUE[Settings.rate];
+    duckUntil = Date.now() + 800 + text.length * 450; u.onend = () => duckUntil = 0;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   }
 
@@ -136,7 +157,7 @@
   }
 
   /* ---------- 畫面 ---------- */
-  const topBar = () => '<div class="top"><h1>' + esc(zh('title')) + (sub('title') ? '<small>' + esc(sub('title')) + '</small>' : '') + '</h1><button id="btnSet">⚙ ' + lab('settings') + '</button><span id="muteSlot"></span></div>';
+  const topBar = () => '<div class="top"><h1>' + esc(zh('title')) + (sub('title') ? '<small>' + esc(sub('title')) + '</small>' : '') + '</h1><button id="btnSet">⚙ ' + lab('settings') + '</button></div>';
   const opt = (id, on, k, extra) => '<button ' + id + ' class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + (extra || lab(k)) + '</button>';
 
   function viewSetup(){
@@ -180,8 +201,7 @@
   const speakRange = () => speak(numberToChinese(G.lo) + '到' + numberToChinese(G.hi));
   function viewBoom(){
     const line = (k, extra) => esc(zh(k) + (extra || '')) + (sub(k) ? '<small>' + esc(sub(k)) + '</small>' : '');
-    return '<div class="wrap">' + topBar() + '<div class="wrap boom"><div class="title">' + line('boom') + '</div><div class="who">' + line('was') + '</div><div class="n" id="answer">' + G.secret + '</div>' +
-      '<div class="who" id="loser">' + esc(nameOf(G.turn)) + ' ' + line('hit') + '</div>' +
+    return '<div class="wrap">' + topBar() + '<div class="wrap boom"><div class="title" id="loser">' + esc(nameOf(G.turn) + ' ' + zh('boom')) + (sub('boom') ? '<small>' + esc(sub('boom')) + '</small>' : '') + '</div><div class="who">' + line('was') + '</div><div class="n" id="answer">' + G.secret + '</div>' +
       (cfg.punish && G.question ? '<div class="box" id="punish"><div style="color:#ffd23f">' + lab('punish') + '</div><div class="q" id="question">' + esc(G.question) + '</div><button id="nextQ">' + lab('next') + '</button></div>' : '') +
       '<div class="row" style="justify-content:center;text-shadow:none"><button class="go" id="again">' + lab('again') + '</button><button id="undo">' + lab('mistake') + '</button><button id="home">' + lab('home') + '</button></div></div></div>';
   }
@@ -189,9 +209,7 @@
   let shown = '';
   function render(){
     document.documentElement.lang = Settings.script === 'simp' ? 'zh-Hans' : 'zh-Hant';
-    const mute = $('hgMute');
     $('app').innerHTML = screen === 'setup' ? viewSetup() : screen === 'play' ? viewPlay() : viewBoom();
-    if (mute) { mute.className = 'st'; $('muteSlot').appendChild(mute); }
     bind();
     if (shown !== screen) { shown = screen; $('app').scrollTop = 0; }
     drawBomb();
@@ -281,9 +299,11 @@
   function openSettings(){
     const m = $('modal');
     const group = (key, vals, names) => '<div class="sec"><h2>' + lab(key) + '</h2><div class="row">' + vals.map((v, i) => opt('data-set="' + key + '" data-val="' + v + '"', Settings[key] === v, names[i])).join('') + '</div></div>';
-    m.innerHTML = '<div class="box">' + group('script', SET_OPTS.script, ['trad','simp']) + group('lang', SET_OPTS.lang, ['es','en','zh']) + group('phon', SET_OPTS.phon, ['pinyin','zhuyin','both','none']) + group('rate', SET_OPTS.rate, ['slow','normal','fast']) + '<button class="go" id="done">' + lab('done') + '</button></div>';
+    m.innerHTML = '<div class="box">' + group('script', SET_OPTS.script, ['trad','simp']) + group('lang', SET_OPTS.lang, ['es','en','zh']) + group('phon', SET_OPTS.phon, ['pinyin','zhuyin','both','none']) + group('rate', SET_OPTS.rate, ['slow','normal','fast']) +
+      '<div class="sec"><h2>' + lab('bgm') + '</h2><div class="row">' + opt('data-bgm="1"', cfg.bgm, 'on') + opt('data-bgm="0"', !cfg.bgm, 'off') + '</div></div><button class="go" id="done">' + lab('done') + '</button></div>';
     m.hidden = false;
     m.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { Settings[b.dataset.set] = b.dataset.val; writeSettings(Settings); render(); openSettings(); });
+    m.querySelectorAll('[data-bgm]').forEach(b => b.onclick = () => { cfg.bgm = b.dataset.bgm === '1'; save(); audio(); openSettings(); });
     $('done').onclick = () => { m.hidden = true; if ($('guess')) $('guess').focus(); };
   }
 
