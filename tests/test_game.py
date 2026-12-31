@@ -39,14 +39,16 @@ with sync_playwright() as p:
         go(pg, bad)
         R.check(txt(pg, '.p.on').startswith('Ana') and txt(pg, '#err') != '', '無效輸入「%s」不換人' % bad)
     go(pg, 30)
+    R.check(pg.evaluate('__spoken.at(-1).text') == '三十到一百', '輸入後自動念範圍')
     R.check(txt(pg, '#lo') == '30' and txt(pg, '.p.on').startswith('<b>小美</b>'), '猜 30 → 30 到 100，換下一位，名字不當成網頁碼')
-    go(pg, 30); R.check(txt(pg, '#err') != '', '再念 30 無效')
+    n = pg.evaluate('__spoken.length'); go(pg, 30); R.check(txt(pg, '#err') != '' and pg.evaluate('__spoken.length') == n, '再念 30 無效、不念')
     go(pg, 70)
     R.check(txt(pg, '#hi') == '70' and txt(pg, '.p.on').startswith('Ana'), '猜 70 → 30 到 70，輪回第一位')
     pg.click('#undo'); R.check(txt(pg, '#hi') == '100' and txt(pg, '.p.on').startswith('<b>'), '上一步')
     go(pg, 70)
     pg.click('#say'); R.check(pg.evaluate('__spoken.at(-1)') == {'text':'三十到七十','rate':0.65,'lang':'zh-TW'}, '念範圍')
-    go(pg, 47)
+    n = pg.evaluate('__spoken.length'); go(pg, 47)
+    R.check(pg.evaluate('__spoken.length') == n, '爆炸時不念範圍')
     R.check(txt(pg, '#answer') == '47' and 'Ana' in txt(pg, '#loser') and pg.locator('#punish').count() == 0, '爆炸、中招的人、沒有懲罰題')
     pg.click('#undo'); R.check(txt(pg, '#lo') == '30' and txt(pg, '#hi') == '70', '爆炸後可以「打錯了」退回')
     go(pg, 47); pg.click('#again'); R.check(pg.locator('#secret').count() == 1, '老師模式再玩一次：回設定頁重打密碼')
@@ -93,6 +95,8 @@ with sync_playwright() as p:
         for _ in range(7): pg.click('#plus')
         pg.click('#start'); pg.wait_for_timeout(500)
         R.check(pg.evaluate('document.documentElement.scrollHeight<=innerHeight && document.documentElement.scrollWidth<=innerWidth && document.getElementById("app").scrollWidth<=innerWidth'), '%dx%d 整頁不捲、不超出' % (w, h))
+        if w != 390:
+            R.check(pg.evaluate('(()=>{const r=s=>document.querySelector(s).getBoundingClientRect();return r("#bomb").bottom<=r(".nums").top && r("#players").right<=r(".nums").left && r("#say").top>=r("#players").bottom && r("#say").bottom<=innerHeight && r("#guess").bottom<=innerHeight})()'), '%dx%d 炸彈在數字上、玩家在左、念範圍在玩家下' % (w, h))
         if w == 1280:
             R.check(pg.evaluate('[...document.querySelectorAll(".p")].at(-1).getBoundingClientRect().bottom<=innerHeight'), '投影畫面 10 人一頁看得完')
         if w == 390:

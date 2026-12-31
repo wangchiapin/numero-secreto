@@ -9,7 +9,7 @@
     punish:['懲罰題','Castigo','Penalty'], on:['開啟','Sí','On'], off:['關閉','No','Off'],
     punishHint:['一行一題，可以自己改','Una pregunta por línea','One question per line'],
     start:['開始','Empezar','Start'], settings:['語言設定','Idioma','Language'],
-    between:['密碼在…','¿Entre qué números?','Between which numbers?'], to:['到','a','to'],
+    to:['到','a','to'],
     say:['▶ 念範圍','Escuchar','Listen'], danger:['危險度','Peligro','Danger'],
     turn:['換你了','Te toca','Your turn'], guessPh:['輸入數字，按 Enter','Escribe el número','Type the number'],
     fire:['發射','Enviar','Send'], undo:['↶ 上一步','Deshacer','Undo'], home:['回到設定','Volver','Back'],
@@ -169,13 +169,15 @@
   }
   function viewPlay(){
     const d = dangerLevel();
-    return '<div class="wrap">' + topBar() + '<div class="stage"><div class="side"><div id="danger">' + esc(zh('danger')) + ' ' + '▮'.repeat(d) + '<i>' + '▮'.repeat(10-d) + '</i></div><canvas id="bomb" width="104" height="80"></canvas></div>' +
-      '<div class="range box"><div style="color:#7fe7dc">' + esc(zh('between') + (sub('between') ? ' ' + sub('between') : '')) + '</div><div class="nums"><b id="lo">' + G.lo + '</b><span>' + esc(zh('to')) + '</span><b id="hi">' + G.hi + '</b></div>' +
-      phon() + '<div class="zh" id="cn">' + cnNum(G.lo) + ' ' + esc(zh('to')) + ' ' + cnNum(G.hi) + '</div><button id="say">' + lab('say') + '</button></div></div>' +
+    return '<div class="wrap">' + topBar() + '<div class="stage"><div class="left"><div id="players">' +
+      Array.from({length:cfg.count}, (_, i) => '<div class="p' + (i===G.turn?' on':'') + '">' + esc(nameOf(i)) + (i===G.turn ? '<small>' + esc(zh('turn') + (sub('turn') ? ' ' + sub('turn') : '')) + '</small>' : '') + '</div>').join('') + '</div><button id="say">' + lab('say') + '</button></div>' +
+      '<div class="main"><div class="side"><div id="danger">' + esc(zh('danger')) + ' ' + '▮'.repeat(d) + '<i>' + '▮'.repeat(10-d) + '</i></div><canvas id="bomb" width="104" height="80"></canvas></div>' +
+      '<div class="range box"><div class="nums"><b id="lo">' + G.lo + '</b><span>' + esc(zh('to')) + '</span><b id="hi">' + G.hi + '</b></div>' +
+      phon() + '<div class="zh" id="cn">' + cnNum(G.lo) + ' ' + esc(zh('to')) + ' ' + cnNum(G.hi) + '</div></div>' +
       '<div class="row guess"><input id="guess" inputmode="numeric" autocomplete="off" placeholder="' + esc(zh('guessPh')) + '"><button class="go" id="fire">' + lab('fire') + '</button><button id="undo"' + (G.history.length ? '' : ' disabled') + '>' + lab('undo') + '</button><button id="home">' + lab('home') + '</button></div>' +
-      '<div class="err" id="err" role="alert"></div><div id="players">' +
-      Array.from({length:cfg.count}, (_, i) => '<div class="p' + (i===G.turn?' on':'') + '">' + esc(nameOf(i)) + (i===G.turn ? '<small>' + esc(zh('turn') + (sub('turn') ? ' ' + sub('turn') : '')) + '</small>' : '') + '</div>').join('') + '</div></div>';
+      '<div class="err" id="err" role="alert"></div></div></div></div>';
   }
+  const speakRange = () => speak(numberToChinese(G.lo) + '到' + numberToChinese(G.hi));
   function viewBoom(){
     const line = (k, extra) => esc(zh(k) + (extra || '')) + (sub(k) ? '<small>' + esc(sub(k)) + '</small>' : '');
     return '<div class="wrap">' + topBar() + '<div class="wrap boom"><div class="title">' + line('boom') + '</div><div class="who">' + line('was') + '</div><div class="n" id="answer">' + G.secret + '</div>' +
@@ -217,7 +219,7 @@
       on('home', () => { stopFx(); screen = 'setup'; G = null; render(); });
       on('undo', undo);
       if (screen === 'play') {
-        on('say', () => speak(numberToChinese(G.lo) + '到' + numberToChinese(G.hi)));
+        on('say', speakRange);
         on('fire', fire);
         $('guess').onkeydown = e => { if (e.key === 'Enter' && !e.repeat && !e.isComposing) fire(); };
         $('guess').focus({preventScroll:true});
@@ -263,6 +265,7 @@
     G.turn = (G.turn + 1) % cfg.count;
     tone(520, 0, .08, .08); tone(780, .08, .1, .08);
     render();
+    speakRange();
   }
   function undo(){
     const h = G && G.history.pop(); if (!h) return;
