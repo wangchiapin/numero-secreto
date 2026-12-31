@@ -113,6 +113,9 @@ with sync_playwright() as p:
         R.check(pg.evaluate('document.documentElement.scrollHeight<=innerHeight && document.documentElement.scrollWidth<=innerWidth && document.getElementById("app").scrollWidth<=innerWidth'), '%dx%d 整頁不捲、不超出' % (w, h))
         if w != 390:
             R.check(pg.evaluate('(()=>{const r=s=>document.querySelector(s).getBoundingClientRect();return r("#bomb").bottom<=r(".nums").top && r("#players").right<=r(".nums").left && r("#say").top>=r("#players").bottom && r("#say").bottom<=innerHeight && r("#guess").bottom<=innerHeight})()'), '%dx%d 炸彈在數字上、玩家在左、念範圍在玩家下' % (w, h))
+        R.check(pg.locator('.copy').count() == 1 and txt(pg, '#fire').startswith('輸入') and txt(pg, '#home').startswith('遊戲設定'), '%dx%d 版權、按鈕文字' % (w, h))
+        if w != 390:
+            R.check(pg.evaluate('(()=>{const a=document.querySelector("h1").getBoundingClientRect(),b=document.querySelector("h1 small").getBoundingClientRect(),c=document.querySelector(".copy").getBoundingClientRect();return b.left>a.left+60 && b.top<a.bottom && c.bottom<=innerHeight+1})()'), '%dx%d 西文標題在右側、版權看得到' % (w, h))
         if w == 1280:
             R.check(pg.evaluate('[...document.querySelectorAll(".p")].at(-1).getBoundingClientRect().bottom<=innerHeight'), '投影畫面 10 人一頁看得完')
         if w == 390:

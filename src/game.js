@@ -12,7 +12,7 @@
     to:['到','a','to'],
     say:['▶ 念範圍','Escuchar','Listen'], danger:['危險度','Peligro','Danger'],
     turn:['換你了','Te toca','Your turn'], guessPh:['輸入數字，按 Enter','Escribe el número','Type the number'],
-    fire:['發射','Enviar','Send'], undo:['↶ 上一步','Deshacer','Undo'], home:['回到設定','Volver','Back'],
+    fire:['輸入','Enviar','Send'], undo:['↶ 上一步','Deshacer','Undo'], home:['遊戲設定','Ajustes','Settings'],
     bgm:['背景音','Música de fondo','Background music'],
     boom:['爆炸！','¡BOOM!','BOOM!'], was:['密碼是','El número era','The number was'],
     next:['換一題','Otra pregunta','Another one'], again:['再玩一次','Jugar de nuevo','Play again'],
@@ -160,6 +160,7 @@
   const topBar = () => '<div class="top"><h1>' + esc(zh('title')) + (sub('title') ? '<small>' + esc(sub('title')) + '</small>' : '') + '</h1><button id="btnSet">⚙ ' + lab('settings') + '</button></div>';
   const opt = (id, on, k, extra) => '<button ' + id + ' class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + (extra || lab(k)) + '</button>';
 
+  const COPY = '<div class="copy">© 2026 @cadadiaunosminutos_ben_chino ｜ 保留所有權利 / Todos los derechos reservados</div>';
   function viewSetup(){
     return '<div class="wrap">' + topBar() + '<div class="grid">' +
       '<div class="box sec"><h2>' + lab('secret') + '</h2><div class="row">' + opt('data-mode="random"', cfg.mode==='random', 'random') + opt('data-mode="teacher"', cfg.mode==='teacher', 'teacher') + '</div>' +
@@ -171,7 +172,7 @@
       '<div class="box sec"><h2>' + lab('punish') + '</h2><div class="row">' + opt('data-punish="0"', !cfg.punish, 'off') + opt('data-punish="1"', cfg.punish, 'on') + '</div>' +
         (cfg.punish ? '<textarea id="questions" aria-label="' + esc(zh('punishHint')) + '">' + esc(cfg.questions) + '</textarea><small>' + esc(zh('punishHint') + (sub('punishHint') ? ' · ' + sub('punishHint') : '')) + '</small>' : '') + '</div></div>' +
       '<div class="err" id="err" role="alert"></div><div class="center"><button class="go" id="start">' + lab('start') + '</button></div>' +
-      '<div class="copy">© 2026 @cadadiaunosminutos_ben_chino ｜ 保留所有權利 / Todos los derechos reservados</div></div>';
+      COPY + '</div>';
   }
 
   function dangerLevel(){
@@ -196,7 +197,7 @@
       '<div class="nums"><b id="lo">' + G.lo + '</b><span>' + esc(zh('to')) + '</span><b id="hi">' + G.hi + '</b></div>' +
       phon() + '<div class="zh" id="cn">' + cnNum(G.lo) + ' ' + esc(zh('to')) + ' ' + cnNum(G.hi) + '</div></div>' +
       '<div class="row guess"><input id="guess" inputmode="numeric" autocomplete="off" placeholder="' + esc(zh('guessPh')) + '"><button class="go" id="fire">' + lab('fire') + '</button><button id="undo"' + (G.history.length ? '' : ' disabled') + '>' + lab('undo') + '</button><button id="home">' + lab('home') + '</button></div>' +
-      '<div class="err" id="err" role="alert"></div></div></div></div>';
+      '<div class="err" id="err" role="alert"></div></div></div>' + COPY + '</div>';
   }
   const speakRange = () => speak(numberToChinese(G.lo) + '到' + numberToChinese(G.hi));
   function viewBoom(){
