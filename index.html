@@ -61,8 +61,10 @@ textarea{width:100%;min-height:96px;margin-top:8px;font-size:15px}
 .guess input{flex:1;font-size:22px}
 #players{display:flex;flex-direction:column;gap:6px}
 .p{text-align:center;border:3px solid #fff;background:#0e0c1c;padding:8px;font-size:22px;overflow-wrap:anywhere}
-.p small{display:block}
-.p.on{background:#ffd23f;color:#0e0c1c;transform:translateX(6px)}
+.p small{display:none}
+.p.on{background:#ffd23f;color:#0e0c1c}
+.p.on small{display:block}
+.p{display:flex;flex-direction:column;justify-content:center;min-height:3.1em;box-sizing:border-box}
 /* 爆炸 */
 .boom{flex:1;justify-content:center;align-items:center;text-align:center;text-shadow:4px 4px 0 #0e0c1c}
 .boom .title{font-size:clamp(56px,10vw,104px)}
@@ -76,10 +78,10 @@ textarea{width:100%;min-height:96px;margin-top:8px;font-size:15px}
 #modal{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px}
 #modal[hidden]{display:none}
 #modal .box{width:min(560px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px}
-@media (max-width:760px){.grid{grid-template-columns:1fr}.stage{flex-direction:column;align-items:stretch}.left{order:2;width:100%}#players{flex-direction:row;flex-wrap:wrap}.p{flex:1 1 96px;font-size:17px}.p.on{transform:none}h1 small{display:block;margin:0}}
+@media (max-width:760px){.grid{grid-template-columns:1fr}.stage{flex-direction:column;align-items:stretch}.left{order:2;width:100%}#players{flex-direction:row;flex-wrap:wrap}.p{flex:1 1 96px;font-size:17px}h1 small{display:block;margin:0}}
 @media (max-height:800px) and (min-width:761px){#app{padding:8px 16px}.wrap{gap:8px}.nums{font-size:clamp(54px,9vw,112px)}.box{padding:8px 14px}.p{font-size:17px;padding:2px 4px;line-height:1.3}#players{gap:4px}.left{gap:8px}.boom .title{font-size:76px}.boom .n{font-size:100px}.boom .who{font-size:28px}}
 /* 矮螢幕（手機橫放）：玩家兩欄、危險度放炸彈旁邊 */
-@media (max-height:500px) and (min-width:761px){.top h1{font-size:24px}.top h1 small{display:inline;margin-left:8px}.wrap{gap:4px}.stage{gap:10px}.left{width:200px}#players{display:grid;grid-template-columns:1fr 1fr;gap:4px}.p{font-size:15px}.p.on{transform:none}.main{gap:4px}.side{display:flex;justify-content:center;align-items:center;gap:8px}.side canvas{margin:0;height:58px}.nums{font-size:56px;line-height:1.05}.range.box{padding:4px 10px}.py{font-size:15px}.zh{font-size:20px;margin:0}.err{min-height:0}}
+@media (max-height:500px) and (min-width:761px){.top h1{font-size:24px}.top h1 small{display:inline;margin-left:8px}.wrap{gap:4px}.stage{gap:10px}.left{width:200px}#players{display:grid;grid-template-columns:1fr 1fr;gap:4px}.p{font-size:15px;min-height:3em}.main{gap:4px}.side{display:flex;justify-content:center;align-items:center;gap:8px}.side canvas{margin:0;height:58px}.nums{font-size:56px;line-height:1.05}.range.box{padding:4px 10px}.py{font-size:15px}.zh{font-size:20px;margin:0}.err{min-height:0}}
 .boom .title small,.boom .who small{display:inline;margin-left:14px}
 #punish small{display:inline;margin-left:6px}
 .boom{gap:4px!important}
@@ -378,9 +380,9 @@ textarea{width:100%;min-height:96px;margin-top:8px;font-size:15px}
   function viewPlay(){
     const d = dangerLevel();
     return '<div class="wrap">' + topBar() + '<div class="stage"><div class="left"><div id="players">' +
-      Array.from({length:cfg.count}, (_, i) => '<div class="p' + (i===G.turn?' on':'') + '">' + esc(nameOf(i)) + (i===G.turn ? '<small>' + esc(zh('turn') + (sub('turn') ? ' ' + sub('turn') : '')) + '</small>' : '') + '</div>').join('') + '</div><button id="say">' + lab('say') + '</button></div>' +
-      '<div class="main"><div class="side"><div id="danger">' + esc(zh('danger')) + ' ' + '▮'.repeat(d) + '<i>' + '▮'.repeat(10-d) + '</i></div><canvas id="bomb" width="104" height="80"></canvas></div>' +
-      '<div class="range box"><div class="nums"><b id="lo">' + G.lo + '</b><span>' + esc(zh('to')) + '</span><b id="hi">' + G.hi + '</b></div>' +
+      Array.from({length:cfg.count}, (_, i) => '<div class="p' + (i===G.turn?' on':'') + '">' + esc(nameOf(i)) + '<small>' + esc(zh('turn') + (sub('turn') ? ' ' + sub('turn') : '')) + '</small></div>').join('') + '</div><button id="say">' + lab('say') + '</button></div>' +
+      '<div class="main"><div class="range box"><div class="side"><div id="danger">' + esc(zh('danger')) + ' ' + '▮'.repeat(d) + '<i>' + '▮'.repeat(10-d) + '</i></div><canvas id="bomb" width="104" height="80"></canvas></div>' +
+      '<div class="nums"><b id="lo">' + G.lo + '</b><span>' + esc(zh('to')) + '</span><b id="hi">' + G.hi + '</b></div>' +
       phon() + '<div class="zh" id="cn">' + cnNum(G.lo) + ' ' + esc(zh('to')) + ' ' + cnNum(G.hi) + '</div></div>' +
       '<div class="row guess"><input id="guess" inputmode="numeric" autocomplete="off" placeholder="' + esc(zh('guessPh')) + '"><button class="go" id="fire">' + lab('fire') + '</button><button id="undo"' + (G.history.length ? '' : ' disabled') + '>' + lab('undo') + '</button><button id="home">' + lab('home') + '</button></div>' +
       '<div class="err" id="err" role="alert"></div></div></div></div>';

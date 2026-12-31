@@ -170,9 +170,9 @@
   function viewPlay(){
     const d = dangerLevel();
     return '<div class="wrap">' + topBar() + '<div class="stage"><div class="left"><div id="players">' +
-      Array.from({length:cfg.count}, (_, i) => '<div class="p' + (i===G.turn?' on':'') + '">' + esc(nameOf(i)) + (i===G.turn ? '<small>' + esc(zh('turn') + (sub('turn') ? ' ' + sub('turn') : '')) + '</small>' : '') + '</div>').join('') + '</div><button id="say">' + lab('say') + '</button></div>' +
-      '<div class="main"><div class="side"><div id="danger">' + esc(zh('danger')) + ' ' + '▮'.repeat(d) + '<i>' + '▮'.repeat(10-d) + '</i></div><canvas id="bomb" width="104" height="80"></canvas></div>' +
-      '<div class="range box"><div class="nums"><b id="lo">' + G.lo + '</b><span>' + esc(zh('to')) + '</span><b id="hi">' + G.hi + '</b></div>' +
+      Array.from({length:cfg.count}, (_, i) => '<div class="p' + (i===G.turn?' on':'') + '">' + esc(nameOf(i)) + '<small>' + esc(zh('turn') + (sub('turn') ? ' ' + sub('turn') : '')) + '</small></div>').join('') + '</div><button id="say">' + lab('say') + '</button></div>' +
+      '<div class="main"><div class="range box"><div class="side"><div id="danger">' + esc(zh('danger')) + ' ' + '▮'.repeat(d) + '<i>' + '▮'.repeat(10-d) + '</i></div><canvas id="bomb" width="104" height="80"></canvas></div>' +
+      '<div class="nums"><b id="lo">' + G.lo + '</b><span>' + esc(zh('to')) + '</span><b id="hi">' + G.hi + '</b></div>' +
       phon() + '<div class="zh" id="cn">' + cnNum(G.lo) + ' ' + esc(zh('to')) + ' ' + cnNum(G.hi) + '</div></div>' +
       '<div class="row guess"><input id="guess" inputmode="numeric" autocomplete="off" placeholder="' + esc(zh('guessPh')) + '"><button class="go" id="fire">' + lab('fire') + '</button><button id="undo"' + (G.history.length ? '' : ' disabled') + '>' + lab('undo') + '</button><button id="home">' + lab('home') + '</button></div>' +
       '<div class="err" id="err" role="alert"></div></div></div></div>';

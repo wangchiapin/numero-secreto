@@ -1,6 +1,17 @@
 # 終極密碼：每個選項都測（python3 tests/test_game.py）
-import json, sys
+import json, os, sys
 from common import *
+
+# 用本機網址開（跟正式網站一樣）；直接開檔案時，瀏覽器重整後偶爾會掉掉 localStorage
+import threading, functools, http.server, common
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=os.path.join(os.path.dirname(__file__), '..')))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+BASE = 'http://127.0.0.1:%d/' % srv.server_address[1]
+file_route = common.route
+common.route = lambda r: r.continue_() if r.request.url.startswith(BASE) else file_route(r)
+common.HTML = BASE + 'index.html'
 
 R = Runner()
 txt = lambda pg, s: pg.inner_text(s)
