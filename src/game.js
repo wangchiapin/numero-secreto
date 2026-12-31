@@ -16,7 +16,6 @@
     bgm:['背景音','Música de fondo','Background music'],
     boom:['爆炸！','¡BOOM!','BOOM!'], was:['密碼是','El número era','The number was'],
     next:['換一題','Otra pregunta','Another one'], again:['再玩一次','Jugar de nuevo','Play again'],
-    mistake:['↶ 打錯了','Me equivoqué','Typo, undo'],
     errRange:['範圍要是 0～99999 的整數，而且大的要比小的至少多 2','El rango no es válido','Invalid range'],
     errSecret:['密碼要在範圍中間，不能等於頭尾','El número secreto debe estar dentro del rango','The secret must be inside the range'],
     errGuess:['要輸入範圍中間的整數（不含頭尾）','Debe estar entre los dos números','It must be between the two numbers'],
@@ -202,9 +201,9 @@
   const speakRange = () => speak(numberToChinese(G.lo) + '到' + numberToChinese(G.hi));
   function viewBoom(){
     const line = (k, extra) => esc(zh(k) + (extra || '')) + (sub(k) ? '<small>' + esc(sub(k)) + '</small>' : '');
-    return '<div class="wrap">' + topBar() + '<div class="wrap boom"><div class="title" id="loser">' + esc(nameOf(G.turn) + ' ' + zh('boom')) + (sub('boom') ? '<small>' + esc(sub('boom')) + '</small>' : '') + '</div><div class="who">' + line('was') + '</div><div class="n" id="answer">' + G.secret + '</div>' +
+    return '<div class="wrap">' + topBar() + '<div class="wrap boom"><div class="title" id="loser">' + esc(nameOf(G.turn) + ' ' + zh('boom')) + '</div><div class="who">' + line('was') + '</div><div class="n" id="answer">' + G.secret + '</div>' +
       (cfg.punish && G.question ? '<div class="box" id="punish"><div style="color:#ffd23f">' + lab('punish') + '</div><div class="q" id="question">' + esc(G.question) + '</div><button id="nextQ">' + lab('next') + '</button></div>' : '') +
-      '<div class="row" style="justify-content:center;text-shadow:none"><button class="go" id="again">' + lab('again') + '</button><button id="undo">' + lab('mistake') + '</button><button id="home">' + lab('home') + '</button></div></div></div>';
+      '<div class="row" style="justify-content:center;text-shadow:none"><button class="go" id="again">' + lab('again') + '</button><button id="home">' + lab('home') + '</button></div></div></div>';
   }
 
   let shown = '';
