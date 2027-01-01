@@ -105,6 +105,25 @@ with sync_playwright() as p:
     R.check(not errs, '沒有錯誤 %s' % errs)
     b.close()
 
+    print('小機器人')
+    for w, h in ((390,700), (1280,720), (844,390)):
+        b, pg, errs = open_page(p, width=w, height=h)
+        pg.click('#start')
+        pos = lambda: pg.evaluate('document.getElementById("robo").style.transform')
+        inside = lambda: pg.evaluate('(()=>{const a=document.getElementById("robo").getBoundingClientRect(),b=document.querySelector(".range").getBoundingClientRect();return a.left>=b.left&&a.right<=b.right+1&&a.top>=b.top&&a.bottom<=b.bottom+1})()')
+        alert = lambda: pg.get_attribute('#robo', 'data-alert')
+        seen, ok = set(), True
+        for _ in range(12):
+            pg.wait_for_timeout(250); seen.add(pos()); ok = ok and inside()
+        R.check(len(seen) > 3 and ok, '%dx%d 機器人會走，沒走出黑框' % (w, h))
+        R.check(alert() == '0', '%dx%d 沒打字沒有驚嘆號' % (w, h))
+        pg.fill('#guess', '5'); pg.wait_for_timeout(200); a = pos(); pg.wait_for_timeout(600)
+        R.check(alert() == '1' and pos() == a, '%dx%d 打字時冒驚嘆號、停下來' % (w, h))
+        pg.fill('#guess', ''); pg.wait_for_timeout(200)
+        R.check(alert() == '0', '%dx%d 刪光後驚嘆號消失' % (w, h))
+        R.check(not errs, '沒有錯誤 %s' % errs)
+        b.close()
+
     print('遊玩紀錄與手機版面')
     for w, h in ((390,700), (1280,720), (844,390)):
         b, pg, errs = open_page(p, width=w, height=h)

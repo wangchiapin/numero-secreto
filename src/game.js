@@ -126,9 +126,40 @@
     const [fx, fy] = fuse[len - 1], big = tick % 2;
     D(fx+2,fy-1,big?4:3,'#ff7a2a'); D(fx+2,fy-1,big?2:1,'#ffe98a');
     (big ? [[-7,0],[7,0],[0,-7],[5,5],[-5,-5],[5,-5]] : [[-5,-3],[5,3],[-2,6],[2,-6]]).forEach(p => R(fx+2+p[0],fy-1+p[1],2,2,'#ffd23f'));
-    BOT.forEach((l, j) => [...l].forEach((ch, i) => { if (PAL[ch]) R(70+i*2, 46+j*2, 2, 2, PAL[ch]); }));
   }
   setInterval(() => { tick++; drawBomb(); }, 220);
+
+  /* ---------- 小機器人：在黑框裡隨機走（走在文字後面）；打字時停下來冒紅色驚嘆號 ---------- */
+  /* x、y 是黑框可走範圍的比例 0～1，重畫畫面、改視窗大小都接得上 */
+  const bot = { x:.62, y:.15, tx:.62, ty:.15, rest:0, face:1, step:0, last:0 };
+  const LEGS = [".....gg..gg.....","....ggg..ggg...."], WALK = ["....gg....gg....","...ggg....ggg..."];
+  function drawBot(cv, walking, alert){
+    const c = cv.getContext('2d'), {R} = painter(c); c.clearRect(0,0,cv.width,cv.height);
+    const rows = walking && bot.step % 2 ? BOT.slice(0, -2).concat(WALK) : BOT.slice(0, -2).concat(LEGS);
+    rows.forEach((l, j) => [...l].forEach((ch, i) => { if (PAL[ch]) R((3 + (bot.face < 0 ? 15 - i : i))*2, (3+j)*2, 2, 2, PAL[ch]); }));
+    if (alert) { R(37,2,6,12,'#ff2d2d'); R(37,18,6,6,'#ff2d2d'); } /* 頭右邊的紅色「！」 */
+  }
+  function moveBot(now){
+    requestAnimationFrame(moveBot);
+    const dt = Math.min(.05, (now - bot.last) / 1000 || 0); bot.last = now;
+    const cv = $('robo'); if (!cv) return;
+    const W = Math.max(0, cv.parentNode.clientWidth - cv.offsetWidth), H = Math.max(0, cv.parentNode.clientHeight - cv.offsetHeight);
+    const alert = !!($('guess') && $('guess').value.trim());
+    let walking = false;
+    if (!alert) {
+      if (bot.rest > 0) bot.rest -= dt;
+      else {
+        const dx = (bot.tx - bot.x) * W, dy = (bot.ty - bot.y) * H, dist = Math.hypot(dx, dy), go = 90 * dt;
+        if (dist <= go) { bot.x = bot.tx; bot.y = bot.ty; bot.tx = Math.random(); bot.ty = Math.random(); bot.rest = Math.random() * 1.2; }
+        else { bot.x += (bot.tx - bot.x) * go / dist; bot.y += (bot.ty - bot.y) * go / dist; if (Math.abs(dx) > 4) bot.face = dx < 0 ? -1 : 1; walking = true; }
+      }
+    }
+    bot.step = walking ? Math.floor(now / 180) : 0;
+    cv.style.transform = 'translate(' + Math.round(bot.x * W) + 'px,' + Math.round(bot.y * H) + 'px)';
+    cv.dataset.alert = alert ? '1' : '0';
+    drawBot(cv, walking, alert);
+  }
+  requestAnimationFrame(moveBot);
 
   /* ---------- 爆炸特效 ---------- */
   let raf = 0;
@@ -192,7 +223,7 @@
     const d = dangerLevel();
     return '<div class="wrap">' + topBar() + '<div class="stage"><div class="left"><div id="players">' +
       Array.from({length:cfg.count}, (_, i) => '<div class="p' + (i===G.turn?' on':'') + '">' + esc(nameOf(i)) + '<small>' + esc(zh('turn') + (sub('turn') ? ' ' + sub('turn') : '')) + '</small></div>').join('') + '</div><button id="say">' + lab('say') + '</button></div>' +
-      '<div class="main"><div class="range box"><div class="side"><div id="danger">' + esc(zh('danger')) + ' ' + '▮'.repeat(d) + '<i>' + '▮'.repeat(10-d) + '</i></div><canvas id="bomb" width="104" height="80"></canvas></div>' +
+      '<div class="main"><div class="range box"><canvas id="robo" width="44" height="36" aria-hidden="true"></canvas><div class="side"><div id="danger">' + esc(zh('danger')) + ' ' + '▮'.repeat(d) + '<i>' + '▮'.repeat(10-d) + '</i></div><canvas id="bomb" width="80" height="80"></canvas></div>' +
       '<div class="nums"><b id="lo">' + G.lo + '</b><span>' + esc(zh('to')) + '</span><b id="hi">' + G.hi + '</b></div>' +
       phon() + '<div class="zh" id="cn">' + cnNum(G.lo) + ' ' + esc(zh('to')) + ' ' + cnNum(G.hi) + '</div></div>' +
       '<div class="row guess"><input id="guess" inputmode="numeric" autocomplete="off" placeholder="' + esc(zh('guessPh')) + '"><button class="go" id="fire">' + lab('fire') + '</button><button id="undo"' + (G.history.length ? '' : ' disabled') + '>' + lab('undo') + '</button><button id="home">' + lab('home') + '</button></div>' +
