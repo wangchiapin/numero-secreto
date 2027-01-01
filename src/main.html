@@ -92,6 +92,26 @@ textarea{width:100%;min-height:96px;margin-top:8px;font-size:15px}
 @media (max-width:760px){.guess input{flex:1 0 100%}.boom .title small,.boom .who small{display:block;margin:0}}
 @media (max-height:800px) and (min-width:761px){.boom .title{font-size:64px}.boom .n{font-size:84px}.boom .who{font-size:26px}#punish .q{font-size:24px;margin:2px 0 6px}#punish button,.boom button{padding:5px 14px}.boom button small{display:inline;margin-left:6px}.boom button.go{font-size:19px}}
 .boom small{text-shadow:2px 2px 0 #0e0c1c}
+/* 多人連線 */
+.modebox{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.modebox h2{margin:0}
+.lobby{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+.qr{background:#fff;padding:10px;width:min(300px,38vh,80vw);margin:0 auto}
+.qr svg{display:block;width:100%;height:auto}
+.bigcode{font-family:"DejaVu Sans Mono",Consolas,Menlo,monospace;font-size:56px;color:#ffd23f;text-align:center;line-height:1.1;letter-spacing:.1em}
+.url{font-weight:500;font-size:13px;overflow-wrap:anywhere;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{border:3px solid #fff;background:#0e0c1c;padding:4px 10px;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.chip button{padding:0 8px;box-shadow:none;border-width:2px}
+.stu{max-width:520px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:12px;text-align:center}
+.stu .nums{font-size:clamp(44px,14vw,72px)}
+.stu .turn{font-size:28px}
+.stu .turn.me{background:#ffd23f;color:#0e0c1c;padding:4px}
+.typed{background:#fff;color:#111;min-height:1.9em;font-size:30px;border:3px solid #0e0c1c;padding:2px 8px;overflow-wrap:anywhere}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.keys button{font-size:26px;padding:8px 0}
+.stu input{width:100%;font-size:24px;text-align:center}
+@media (max-width:760px){.lobby{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -106,13 +126,15 @@ textarea{width:100%;min-height:96px;margin-top:8px;font-size:15px}
 /*__ZY__*/
 /*__SYL__*/
 /*__CN__*/
+/*__QR__*/
+/*__ROOM__*/
 /*__GAME__*/
 })();
 </script>
 /*__PARTS__*/
 <script>
 /* 國外免費次數（限台灣）：只在線上版載入，後台在分享區 stats.html「管理 → 限台灣」；說明見 cadadiaunosminutos-share-zone/geo.js */
-try { if (location.hostname === 'wangchiapin.github.io') { var geS = document.createElement('script'); geS.src = '/cadadiaunosminutos-share-zone/geo.js'; geS.dataset.game = 'secreto'; document.body.appendChild(geS); } } catch (e) {}
+try { if (location.hostname === 'wangchiapin.github.io' && !new URLSearchParams(location.search).has('room')) { var geS = document.createElement('script'); geS.src = '/cadadiaunosminutos-share-zone/geo.js'; geS.dataset.game = 'secreto'; document.body.appendChild(geS); } } catch (e) {}
 </script>
 </body>
 </html>

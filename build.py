@@ -6,6 +6,6 @@ settings = r(K + 'settings.js')
 plays = r(K + 'plays.js').replace('REPLACE_GAME_ID', 'numero_secreto')
 parts = '<script>\n' + r(K + 'voicehint.js') + '</script>\n' + plays
 out = r('src/main.html')
-for k, v in (('SETTINGS', settings), ('ZY', r('src/zy.js')), ('SYL', r('src/syl.js')), ('CN', r('src/cn.js')), ('GAME', r('src/game.js')), ('PARTS', parts)):
+for k, v in (('SETTINGS', settings), ('ZY', r('src/zy.js')), ('SYL', r('src/syl.js')), ('CN', r('src/cn.js')), ('QR', r('src/qr.js')), ('ROOM', r('src/room.js')), ('GAME', r('src/game.js')), ('PARTS', parts)):
     out = out.replace('/*__%s__*/' % k, v)
 open('index.html', 'w', encoding='utf-8').write(out)
