@@ -112,6 +112,32 @@ textarea{width:100%;min-height:96px;margin-top:8px;font-size:15px}
 .keys button{font-size:26px;padding:8px 0}
 .stu input{width:100%;font-size:24px;text-align:center}
 @media (max-width:760px){.lobby{grid-template-columns:1fr}}
+.pyline{display:flex;justify-content:center;flex-wrap:wrap;column-gap:8px}
+.pyline i{font-style:normal;color:#7fe7dc}
+/* 手機學生遊戲畫面：一頁放得下，「刪除／輸入」不用捲 */
+@media (max-width:760px){
+.wrap:has(#turn){gap:6px}
+.wrap:has(#turn) .top{flex-wrap:nowrap}
+.wrap:has(#turn) .top h1{font-size:22px;text-shadow:2px 2px 0 #0e0c1c;line-height:1.2}
+.wrap:has(#turn) .top h1 small{font-size:13px}
+.wrap:has(#turn) .top button{font-size:14px;padding:4px 10px}
+.wrap:has(#turn) .top button small{display:none}
+.stu:has(#turn){gap:clamp(8px,1.4dvh,12px)}
+.stu:has(#turn)>div:first-child{font-size:14px}
+.stu .turn{font-size:22px}
+.stu .turn small{display:inline;margin-left:10px}
+.stu:has(#turn) .box{padding:6px 10px}
+.stu .nums{font-size:clamp(40px,min(16vw,10dvh),68px);line-height:1.1}
+.stu .zh{font-size:20px;margin:0}
+.stu .py{font-size:16px}
+.stu .typed{font-size:24px}
+.stu .keys{gap:6px}
+.stu .keys button{font-size:26px;padding:0;height:clamp(36px,8.6dvh,58px)}
+.stu .err:empty{display:none}
+.stu #delKey,.stu #send{padding:clamp(5px,1.6dvh,12px) 24px;font-size:20px}
+.stu #delKey small,.stu #send small{display:inline;margin-left:6px}
+.wrap:has(#turn) .copy{margin-top:auto}
+}
 </style>
 </head>
 <body>
@@ -2759,11 +2785,12 @@ var qrcode = function() {
     if (r.status === 'waiting') return head + me + '<div class="box turn" id="wait">' + lab('waitStart') + '</div>' + tail;
     const who = r.order[r.turn], mine = who && who.id === fb.uid;
     const cn = n => esc(cnNum(n));
-    const py = n => (Settings.phon === 'pinyin' || Settings.phon === 'both' ? '<div class="py pinyin">' + sylOf(n) + '</div>' : '') + (Settings.phon === 'zhuyin' || Settings.phon === 'both' ? '<div class="py zhuyin">' + zyOf(n) + '</div>' : '');
+    const line = (cls, f) => '<div class="pyline">' + [r.lo, r.hi].map(n => '<span class="py ' + cls + '">' + f(n) + '</span>').join('<i>–</i>') + '</div>';
+    const lines = (Settings.phon === 'pinyin' || Settings.phon === 'both' ? line('pinyin', sylOf) : '') + (Settings.phon === 'zhuyin' || Settings.phon === 'both' ? line('zhuyin', zyOf) : '');
     if (r.status === 'boom') return head + me + '<div class="boom"><div class="title" id="loser">' + esc(who.name + ' ' + zh('boom')) + '</div><div class="who">' + lab('was') + '</div><div class="n" id="answer">' + r.answer + '</div><div class="zh">' + cn(r.answer) + '</div></div>' +
       (r.question ? '<div class="box" id="punish"><div style="color:#ffd23f">' + lab('punish') + '</div><div class="q">' + esc(r.question) + '</div></div>' : '') + tail;
     const range = '<div class="box"><div class="nums"><b id="lo">' + r.lo + '</b><span>' + esc(zh('to')) + '</span><b id="hi">' + r.hi + '</b></div><div class="zh" id="cn">' + cn(r.lo) + ' ' + esc(zh('to')) + ' ' + cn(r.hi) + '</div>' +
-      (Settings.phon === 'off' ? '' : py(r.lo) + py(r.hi)) + '</div>';
+      lines + '</div>';
     const turn = '<div class="turn' + (mine ? ' me' : '') + '" id="turn">' + (mine ? lab('yourTurn') : esc(zh('turnOf') + ' ' + who.name) + (sub('turnOf') ? '<small>' + esc(sub('turnOf') + ' ' + who.name) + '</small>' : '')) + '</div>';
     let pad = '';
     if (!inGame) pad = '<div class="box" id="waitNext">' + lab(r.order.length >= MAX ? 'full' : 'waitNext') + '</div>';

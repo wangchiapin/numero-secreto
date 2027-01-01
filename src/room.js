@@ -227,11 +227,12 @@
     if (r.status === 'waiting') return head + me + '<div class="box turn" id="wait">' + lab('waitStart') + '</div>' + tail;
     const who = r.order[r.turn], mine = who && who.id === fb.uid;
     const cn = n => esc(cnNum(n));
-    const py = n => (Settings.phon === 'pinyin' || Settings.phon === 'both' ? '<div class="py pinyin">' + sylOf(n) + '</div>' : '') + (Settings.phon === 'zhuyin' || Settings.phon === 'both' ? '<div class="py zhuyin">' + zyOf(n) + '</div>' : '');
+    const line = (cls, f) => '<div class="pyline">' + [r.lo, r.hi].map(n => '<span class="py ' + cls + '">' + f(n) + '</span>').join('<i>–</i>') + '</div>';
+    const lines = (Settings.phon === 'pinyin' || Settings.phon === 'both' ? line('pinyin', sylOf) : '') + (Settings.phon === 'zhuyin' || Settings.phon === 'both' ? line('zhuyin', zyOf) : '');
     if (r.status === 'boom') return head + me + '<div class="boom"><div class="title" id="loser">' + esc(who.name + ' ' + zh('boom')) + '</div><div class="who">' + lab('was') + '</div><div class="n" id="answer">' + r.answer + '</div><div class="zh">' + cn(r.answer) + '</div></div>' +
       (r.question ? '<div class="box" id="punish"><div style="color:#ffd23f">' + lab('punish') + '</div><div class="q">' + esc(r.question) + '</div></div>' : '') + tail;
     const range = '<div class="box"><div class="nums"><b id="lo">' + r.lo + '</b><span>' + esc(zh('to')) + '</span><b id="hi">' + r.hi + '</b></div><div class="zh" id="cn">' + cn(r.lo) + ' ' + esc(zh('to')) + ' ' + cn(r.hi) + '</div>' +
-      (Settings.phon === 'off' ? '' : py(r.lo) + py(r.hi)) + '</div>';
+      lines + '</div>';
     const turn = '<div class="turn' + (mine ? ' me' : '') + '" id="turn">' + (mine ? lab('yourTurn') : esc(zh('turnOf') + ' ' + who.name) + (sub('turnOf') ? '<small>' + esc(sub('turnOf') + ' ' + who.name) + '</small>' : '')) + '</div>';
     let pad = '';
     if (!inGame) pad = '<div class="box" id="waitNext">' + lab(r.order.length >= MAX ? 'full' : 'waitNext') + '</div>';

@@ -101,6 +101,10 @@ with sync_playwright() as p:
     press(a, '一百'); R.check(txt(a, '#err') != '' and txt(host, '#hi') == '100', '範圍外不送')
     for _ in range(4): a.click('#delKey')
     shot(a, '3-student-turn')
+    for w, h in ((393, 671), (375, 548)):
+        a.set_viewport_size({'width': w, 'height': h})
+        R.check(a.evaluate('document.querySelector("#send").getBoundingClientRect().bottom <= innerHeight'), '手機 %dx%d 不用捲就看得到「輸入」' % (w, h))
+    a.set_viewport_size({'width': 390, 'height': 780})
     press(a, '三十')
     R.check(wait(host, 'document.querySelector("#lo").textContent==="30"'), '按鈕輸入 三十')
     R.check(host.evaluate('__spoken.at(-1).text') == '三十到一百', '老師電腦念範圍')
