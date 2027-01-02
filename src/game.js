@@ -12,7 +12,7 @@
     to:['到','a','to'],
     say:['▶ 念範圍','Escuchar','Listen'], danger:['危險度','Peligro','Danger'],
     turn:['換你了','Te toca','Your turn'], guessPh:['輸入數字，按 Enter','Escribe el número','Type the number'],
-    fire:['輸入','Enviar','Send'], undo:['↶ 上一步','Deshacer','Undo'], home:['遊戲設定','Ajustes','Settings'],
+    fire:['輸入','Enviar','Send'], undo:['↶ 上一步','Deshacer','Undo'], home:['遊戲設定','Ajustes','Settings'], back:['← 回上一頁','Volver','Back'],
     bgm:['背景音','Música de fondo','Background music'],
     boom:['爆炸！','¡BOOM!','BOOM!'], was:['密碼是','El número era','The number was'],
     next:['換一題','Otra pregunta','Another one'], again:['再玩一次','Jugar de nuevo','Play again'],

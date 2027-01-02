@@ -97,7 +97,7 @@
         '<h2>' + lab('addName') + '</h2><div class="row"><input id="localName" maxlength="14"><button id="addLocal"' + (list.length >= MAX ? ' disabled' : '') + '>' + lab('add') + '</button></div>' +
         '<h2 style="margin-top:10px">' + lab('inputMode') + '</h2><div class="row">' + opt('data-input="buttons"', cfg.input==='buttons', 'btns') + opt('data-input="keyboard"', cfg.input==='keyboard', 'kbd') + '</div>' +
         (typed ? '<h2 style="margin-top:10px">' + lab('secret') + '</h2><div class="row">' + secretInput() + '</div>' : '') +
-        '<div class="err" id="err" role="alert"></div><div class="row"><button class="go" id="begin">' + lab('start') + '</button><button id="home">' + lab('close') + '</button></div></div></div>' + COPY + '</div>';
+        '<div class="err" id="err" role="alert"></div><div class="row"><button class="go" id="begin">' + lab('start') + '</button><button id="home">' + lab('back') + '</button></div></div></div>' + COPY + '</div>';
   }
   function bindLobby(){
     document.querySelectorAll('[data-input]').forEach(b => b.onclick = () => { cfg.input = b.dataset.input; save(); render(); publish(); });
@@ -114,7 +114,7 @@
     $('localName').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) add(); };
     bindSecret(beginRoom);
     on('begin', beginRoom);
-    on('home', () => { const b = $('home'); if (!b.dataset.sure) { b.dataset.sure = '1'; b.innerHTML = lab('again2'); return; } closeRoom(); screen = 'setup'; render(); });
+    on('home', () => { const b = $('home'); if (!b.dataset.sure && lobbyPlayers().some(p => p.id !== 'host')) { b.dataset.sure = '1'; b.innerHTML = lab('again2'); return; } closeRoom(); screen = 'setup'; render(); });
   }
   function beginRoom(){
     const order = buildOrder();

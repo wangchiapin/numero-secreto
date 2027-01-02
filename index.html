@@ -45,6 +45,7 @@ textarea{width:100%;min-height:96px;margin-top:8px;font-size:15px}
 .err{color:#ff9d88;min-height:1.4em;text-align:center}
 .center{text-align:center}
 .copy{font-size:10px;font-weight:400;opacity:.6;text-align:center}
+.wrap>.copy{margin-top:auto}
 /* 遊戲畫面 */
 .wrap>.grid{margin-top:auto}.wrap>.center{margin-bottom:auto}
 .stage{display:flex;gap:16px;align-items:flex-start;margin:auto 0}
@@ -2655,7 +2656,7 @@ var qrcode = function() {
         '<h2>' + lab('addName') + '</h2><div class="row"><input id="localName" maxlength="14"><button id="addLocal"' + (list.length >= MAX ? ' disabled' : '') + '>' + lab('add') + '</button></div>' +
         '<h2 style="margin-top:10px">' + lab('inputMode') + '</h2><div class="row">' + opt('data-input="buttons"', cfg.input==='buttons', 'btns') + opt('data-input="keyboard"', cfg.input==='keyboard', 'kbd') + '</div>' +
         (typed ? '<h2 style="margin-top:10px">' + lab('secret') + '</h2><div class="row">' + secretInput() + '</div>' : '') +
-        '<div class="err" id="err" role="alert"></div><div class="row"><button class="go" id="begin">' + lab('start') + '</button><button id="home">' + lab('close') + '</button></div></div></div>' + COPY + '</div>';
+        '<div class="err" id="err" role="alert"></div><div class="row"><button class="go" id="begin">' + lab('start') + '</button><button id="home">' + lab('back') + '</button></div></div></div>' + COPY + '</div>';
   }
   function bindLobby(){
     document.querySelectorAll('[data-input]').forEach(b => b.onclick = () => { cfg.input = b.dataset.input; save(); render(); publish(); });
@@ -2672,7 +2673,7 @@ var qrcode = function() {
     $('localName').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) add(); };
     bindSecret(beginRoom);
     on('begin', beginRoom);
-    on('home', () => { const b = $('home'); if (!b.dataset.sure) { b.dataset.sure = '1'; b.innerHTML = lab('again2'); return; } closeRoom(); screen = 'setup'; render(); });
+    on('home', () => { const b = $('home'); if (!b.dataset.sure && lobbyPlayers().some(p => p.id !== 'host')) { b.dataset.sure = '1'; b.innerHTML = lab('again2'); return; } closeRoom(); screen = 'setup'; render(); });
   }
   function beginRoom(){
     const order = buildOrder();
@@ -2845,7 +2846,7 @@ var qrcode = function() {
     to:['到','a','to'],
     say:['▶ 念範圍','Escuchar','Listen'], danger:['危險度','Peligro','Danger'],
     turn:['換你了','Te toca','Your turn'], guessPh:['輸入數字，按 Enter','Escribe el número','Type the number'],
-    fire:['輸入','Enviar','Send'], undo:['↶ 上一步','Deshacer','Undo'], home:['遊戲設定','Ajustes','Settings'],
+    fire:['輸入','Enviar','Send'], undo:['↶ 上一步','Deshacer','Undo'], home:['遊戲設定','Ajustes','Settings'], back:['← 回上一頁','Volver','Back'],
     bgm:['背景音','Música de fondo','Background music'],
     boom:['爆炸！','¡BOOM!','BOOM!'], was:['密碼是','El número era','The number was'],
     next:['換一題','Otra pregunta','Another one'], again:['再玩一次','Jugar de nuevo','Play again'],
