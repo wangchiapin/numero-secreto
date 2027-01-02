@@ -78,7 +78,7 @@ with sync_playwright() as p:
     host.click('[data-tplays="0"]'); host.click('[data-mode=teacher]'); shot(host, '1-setup')
     host.click('#start'); host.wait_for_selector('#roomCode')
     code = txt(host, '#roomCode')
-    R.check(txt(host, '#home').startswith('← 回上一頁'), '大廳有回上一頁')
+    R.check(txt(host, '#home').startswith('回上一頁'), '大廳有回上一頁')
     R.check(host.evaluate('innerHeight - document.querySelector(".copy").getBoundingClientRect().bottom < 20'), '版權在畫面最下方')
     host.click('#home')
     R.check(host.locator('#start').count() == 1, '沒人加入：按一下就回設定頁')
